@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "343768817268",
+    "project_id": "air-university-library",
+    "storage_bucket": "air-university-library.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343768817268:android:a9a2471f10d4bd75557b21",
+        "android_client_info": {
+          "package_name": "com.example.air_university_library"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "343768817268-n089dk5sh549i1k5odmp2gm0cq3m00ui.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBV4rVQBUXjRxge1se3KqUAw9ryTF82JE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "343768817268-n089dk5sh549i1k5odmp2gm0cq3m00ui.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

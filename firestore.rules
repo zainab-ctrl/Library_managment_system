@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isActiveUser() {
+      return signedIn() && userData().status == 'active';
+    }
+    function isLibrarian() {
+      return isActiveUser() && userData().role == 'librarian';
+    }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isLibrarian();
+      // Public registration can only create a member profile for its own Firebase UID.
+      allow create: if isSelf(uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == 'member'
+        && request.resource.data.status == 'active';
+      // Members can update profile details, never their own role/status/UID.
+      allow update: if isSelf(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status;
+      allow delete: if isLibrarian();
+    }
+
+    match /members/{memberDocId} {
+      allow read, create, update, delete: if isLibrarian();
+    }
+
+    match /books/{bookId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if isLibrarian();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if isActiveUser();
+      allow write: if isLibrarian();
+    }
+
+    match /borrowRecords/{recordId} {
+      allow read: if isLibrarian() ||
+        (isActiveUser() && resource.data.memberId == request.auth.uid);
+      // Inventory and borrowing transitions are librarian-only. Use a transaction.
+      allow create, update, delete: if isLibrarian();
+    }
+
+    match /reservations/{reservationId} {
+      allow read: if isLibrarian() ||
+        (isActiveUser() && resource.data.memberId == request.auth.uid);
+      allow create: if isActiveUser()
+        && request.resource.data.memberId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isLibrarian();
+    }
+
+    match /fines/{fineId} {
+      allow read: if isLibrarian() ||
+        (isActiveUser() && resource.data.memberId == request.auth.uid);
+      allow write: if isLibrarian();
+    }
+
+    match /appSettings/{settingId} {
+      allow read: if isActiveUser();
+      allow write: if isLibrarian();
+    }
+  }
+}
